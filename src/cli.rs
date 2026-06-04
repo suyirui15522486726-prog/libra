@@ -31,7 +31,7 @@ use crate::{
 const ROOT_AFTER_HELP: &str = "\
 Command Groups:
   Repository Setup        init, clone, config
-  Working Tree            status, add, rm, mv, restore, clean, stash, lfs, worktree
+  Working Tree            status, stats, add, rm, mv, restore, clean, stash, lfs, worktree
   History Inspection      log, shortlog, show, show-ref, ls-remote, diff, grep, blame, describe
   Commit And Branching    commit, branch, switch, checkout, tag, merge, rebase, reset, cherry-pick, revert
   Remote And Cloud        remote, fetch, pull, push, open, cloud, publish
@@ -284,6 +284,8 @@ enum Commands {
 
     #[command(about = "Show the working tree status", alias = "st")]
     Status(command::status::StatusArgs),
+    #[command(about = "Show file statistics for the working tree")]
+    Stats(command::stats::StatsArgs),
     #[command(about = "Add file contents to the index")]
     Add(command::add::AddArgs),
     #[command(
@@ -892,6 +894,7 @@ fn command_preflight(command: &Commands) -> CliResult<CommandPreflight> {
     match command {
         Commands::Init(_)
         | Commands::Clone(_)
+        | Commands::Stats(_)
         | Commands::Open(_)
         | Commands::CodeControl(_)
         | Commands::LsRemote(_)
@@ -1192,6 +1195,7 @@ pub async fn parse_async(args: Option<&[&str]>) -> CliResult<()> {
         Commands::Rm(cmd_args) => command::remove::execute_safe(cmd_args, &output).await?,
         Commands::Restore(cmd_args) => command::restore::execute_safe(cmd_args, &output).await?,
         Commands::Status(cmd_args) => command::status::execute_safe(cmd_args, &output).await?,
+        Commands::Stats(cmd_args) => command::stats::execute_safe(cmd_args, &output)?,
         Commands::Clean(cmd_args) => command::clean::execute_safe(cmd_args, &output).await?,
         Commands::Stash(cmd) => command::stash::execute_safe(cmd, &output).await?,
         Commands::Lfs(cmd) => command::lfs::execute_safe(cmd, &output).await?,
